@@ -3,7 +3,7 @@ package com.juaanp.villagerxp;
 import com.juaanp.villagerxp.config.CommonConfig;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 
 public class EventHandlerFabric {
     private static final VillagerEventHandler handler = new VillagerEventHandler(CommonConfig.getInstance());

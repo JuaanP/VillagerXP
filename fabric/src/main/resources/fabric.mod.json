@@ -16,30 +16,22 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-          "com.juaanp.villagerxp.VillagerXPFabric"
+            "com.juaanp.villagerxp.VillagerXPFabric"
         ],
         "modmenu": [
             "com.juaanp.villagerxp.client.ModMenuIntegration"
         ]
     },
     "mixins": [
-        "${mod_id}.mixins.json",
-        "${mod_id}.fabric.mixins.json"
+        "${mod_id}.mixins.json"
     ],
     "depends": {
         "fabricloader": "*",
         "fabric-api": "*",
-        "minecraft": ">=1.21",
+        "minecraft": "${fabric_minecraft_version_range}",
         "java": ">=${java_version}"
     },
     "suggests": {
-        "another-mod": "*",
         "modmenu": "*"
-    },
-    "resources": [
-        {
-            "type": "common_assets"
-        }
-    ]
+    }
 }
-  

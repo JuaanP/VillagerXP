@@ -1,9 +1,10 @@
 package com.juaanp.villagerxp.mixin;
 
 import com.juaanp.villagerxp.access.VillagerAccessor;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -16,11 +17,8 @@ public abstract class VillagerMixin implements VillagerAccessor {
     @Unique
     private static final String villagerXP$NO_VILLAGER_PICKUP_TAG = "villagerxp:no_villager_pickup";
 
-    @Invoker(value = "increaseMerchantCareer")
-    public abstract void invokeIncreaseMerchantCareer();
-
-    @Invoker(value = "resendOffersToTradingPlayer")
-    public abstract void invokeResendOffersToTradingPlayer();
+    @Invoker("increaseMerchantCareer")
+    public abstract void invokeIncreaseMerchantCareer(ServerLevel level);
 
     @ModifyArg(
             method = "rewardTradeXp",

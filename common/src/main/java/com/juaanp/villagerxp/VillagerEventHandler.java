@@ -3,8 +3,8 @@ package com.juaanp.villagerxp;
 import com.juaanp.villagerxp.config.CommonConfig;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,10 +32,10 @@ public class VillagerEventHandler {
                         villagerUtils.giveXP(villager, level, 2.2F * config.getBottleXpMultiplier());
 
                     } else if (config.getLevelsPerBottle() >= 1 && config.getLevelsPerBottle() <= Constants.MAX_LEVELS_PER_BOTTLE) {
-                        int currentLevel = villager.getVillagerData().getLevel();
+                        int currentLevel = villager.getVillagerData().level();
                         int targetLevel = Math.min(VillagerData.MAX_VILLAGER_LEVEL, currentLevel + config.getLevelsPerBottle());
 
-                        while (villagerUtils.canLevelUp(villager) && villager.getVillagerData().getLevel() < targetLevel) {
+                        while (villagerUtils.canLevelUp(villager) && villager.getVillagerData().level() < targetLevel) {
                             villagerUtils.levelUp(villager);
                         }
 

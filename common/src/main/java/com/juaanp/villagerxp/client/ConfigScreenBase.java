@@ -5,7 +5,7 @@ import com.juaanp.villagerxp.config.CommonConfig;
 import com.juaanp.villagerxp.config.ConfigHelper;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -32,9 +32,9 @@ public class ConfigScreenBase extends OptionsSubScreen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void tick() {
+        super.tick();
         setResetButtonState(isAnyNonDefault());
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     protected void setResetButtonState(boolean state) {
@@ -72,7 +72,7 @@ public class ConfigScreenBase extends OptionsSubScreen {
         saveConfig();
 
         if (this.minecraft != null) {
-            this.minecraft.setScreen(new ConfigScreenBase(this.lastScreen, this.options));
+            this.minecraft.setScreenAndShow(new ConfigScreenBase(this.lastScreen, this.options));
         }
     }
 
@@ -216,6 +216,7 @@ public class ConfigScreenBase extends OptionsSubScreen {
                         .width(Button.SMALL_WIDTH)
                         .build()
         );
+        setResetButtonState(isAnyNonDefault());
     }
 
     private static class EmptyWidget extends AbstractWidget {
@@ -224,7 +225,7 @@ public class ConfigScreenBase extends OptionsSubScreen {
         }
 
         @Override
-        public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
