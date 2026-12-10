@@ -1,7 +1,6 @@
 package com.juaanp.villagerxp;
 
 import com.juaanp.villagerxp.config.CommonConfig;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.npc.Villager;
@@ -29,14 +28,14 @@ public class VillagerEventHandler {
             if (villagerUtils.canLevelUp(villager) && !villagerUtils.unemployed(villager)) {
                 if (level instanceof ServerLevel serverLevel) {
 
-                    if(config.getLevelsPerBottle() == 0) {
+                    if (config.getLevelsPerBottle() == 0) {
                         villagerUtils.giveXP(villager, level, 2.2F * config.getBottleXpMultiplier());
 
                     } else if (config.getLevelsPerBottle() >= 1 && config.getLevelsPerBottle() <= Constants.MAX_LEVELS_PER_BOTTLE) {
                         int currentLevel = villager.getVillagerData().getLevel();
                         int targetLevel = Math.min(VillagerData.MAX_VILLAGER_LEVEL, currentLevel + config.getLevelsPerBottle());
 
-                        while(villagerUtils.canLevelUp(villager) && villager.getVillagerData().getLevel() < targetLevel) {
+                        while (villagerUtils.canLevelUp(villager) && villager.getVillagerData().getLevel() < targetLevel) {
                             villagerUtils.levelUp(villager);
                         }
 
@@ -60,4 +59,4 @@ public class VillagerEventHandler {
         }
         return InteractionResult.PASS;
     }
-} 
+}

@@ -1,7 +1,5 @@
 package com.juaanp.villagerxp.config;
 
-import com.juaanp.villagerxp.Constants;
-
 import static com.juaanp.villagerxp.Constants.*;
 
 public class CommonConfig {
@@ -17,9 +15,7 @@ public class CommonConfig {
     private double orbPickupRange;
     private int levelsPerBottle;
 
-    // Private constructor for singleton
     private CommonConfig() {
-        // Default values
         this.xpAmount = DEFAULT_XP_AMOUNT;
         this.xpBottlesEnabled = DEFAULT_BOTTLES_ENABLED;
         this.xpOrbsEnabled = DEFAULT_ORBS_ENABLED;
@@ -38,7 +34,6 @@ public class CommonConfig {
         return instance;
     }
 
-    // Default getters
     public static int getDefaultXpAmount() {
         return DEFAULT_XP_AMOUNT;
     }
@@ -140,6 +135,11 @@ public class CommonConfig {
         if (this.orbAttractRange < orbPickupRange) {
             this.orbAttractRange = orbPickupRange;
         }
+    }
+
+    public void setOrbRanges(double pickupRange, double attractRange) {
+        this.orbPickupRange = pickupRange;
+        this.orbAttractRange = Math.max(attractRange, pickupRange);
     }
 
     public int getLevelsPerBottle() {

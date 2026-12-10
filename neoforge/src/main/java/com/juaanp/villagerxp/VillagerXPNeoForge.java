@@ -1,23 +1,25 @@
 package com.juaanp.villagerxp;
 
 import com.juaanp.villagerxp.client.ConfigScreenBase;
+import com.juaanp.villagerxp.config.ConfigHelper;
 import com.juaanp.villagerxp.platform.NeoForgePlatformHelper;
-import net.minecraft.client.Minecraft;
-import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import org.slf4j.Logger;
 
 @Mod(Constants.MOD_ID)
 public class VillagerXPNeoForge {
@@ -27,8 +29,9 @@ public class VillagerXPNeoForge {
     public VillagerXPNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         this.modContainer = modContainer;
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(this::onConfigLoad);
+        modEventBus.addListener(this::onConfigReload);
 
-        // Registramos los eventos de juego en el FORGE bus, no en el MOD bus
         NeoForge.EVENT_BUS.register(new EventHandlerNeoForge());
         NeoForge.EVENT_BUS.register(this);
 
@@ -39,6 +42,18 @@ public class VillagerXPNeoForge {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         LOGGER.info("VillagerXP initializing...");
+    }
+
+    private void onConfigLoad(final ModConfigEvent.Loading event) {
+        if (event.getConfig().getSpec() == NeoForgePlatformHelper.SPEC) {
+            ConfigHelper.reload();
+        }
+    }
+
+    private void onConfigReload(final ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == NeoForgePlatformHelper.SPEC) {
+            ConfigHelper.reload();
+        }
     }
 
     @SubscribeEvent

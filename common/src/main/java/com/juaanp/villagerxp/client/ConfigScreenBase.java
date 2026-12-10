@@ -24,25 +24,17 @@ public class ConfigScreenBase extends OptionsSubScreen {
     private static final Component ORBS_CATEGORY = Component.translatable("villagerxp.config.category.orbs");
     private static final Component BOTTLES_CATEGORY = Component.translatable("villagerxp.config.category.bottles");
 
-    protected final Options options;
     protected Button resetButton;
-    protected final Button doneButton = Button.builder(CommonComponents.GUI_DONE, button -> onClose()).width(Button.SMALL_WIDTH).build();
+    protected Button doneButton;
 
     public ConfigScreenBase(Screen lastScreen, Options options) {
         super(lastScreen, options, TITLE);
-        this.options = options;
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         setResetButtonState(isAnyNonDefault());
         super.render(graphics, mouseX, mouseY, partialTick);
-    }
-
-    private void createResetButton() {
-        resetButton = Button.builder(RESET, button -> resetToDefaults())
-                .width(Button.SMALL_WIDTH)
-                .build();
     }
 
     protected void setResetButtonState(boolean state) {
@@ -64,12 +56,11 @@ public class ConfigScreenBase extends OptionsSubScreen {
     }
 
     private void resetToDefaults() {
-        // Primero configuramos pickup range
-        setOrbPickupRange(CommonConfig.getDefaultOrbPickupRange());
-        // Después configuramos attract range
-        setOrbAttractRange(CommonConfig.getDefaultOrbAttractRange());
-        
-        // El resto de los resets igual
+        CommonConfig.getInstance().setOrbRanges(
+                CommonConfig.getDefaultOrbPickupRange(),
+                CommonConfig.getDefaultOrbAttractRange()
+        );
+
         setXpAmount(CommonConfig.getDefaultXpAmount());
         setXpBottlesEnabled(CommonConfig.getDefaultXpBottlesEnabled());
         setXpOrbsEnabled(CommonConfig.getDefaultXpOrbsEnabled());
@@ -77,36 +68,20 @@ public class ConfigScreenBase extends OptionsSubScreen {
         setBottleXpMultiplier(CommonConfig.getDefaultBottleXpMultiplier());
         setOrbXpMultiplier(CommonConfig.getDefaultOrbXpMultiplier());
         setLevelsPerBottle(CommonConfig.getDefaultLevelsPerBottle());
-        
-        saveConfig();
-        
-        // Recargar la pantalla
-        this.minecraft.setScreen(this.lastScreen);
-        this.minecraft.setScreen(new ConfigScreenBase(this.lastScreen, this.options));
-    }
 
-    // Fields to track the initial values before user changes
-    private Integer lastXpAmount = null;
-    private Boolean lastBottlesEnabled = null;
-    private Boolean lastOrbsEnabled = null;
-    private Boolean lastRequireCrouching = null;
-    private Float lastBottleMultiplier = null;
-    private Float lastOrbMultiplier = null;
-    private Double lastOrbAttractRange = null;
-    private Double lastOrbPickupRange = null;
-    private Integer lastLevelsPerBottle = null;
-    private Boolean lastShowOrbRanges = null; // Add this missing field
+        saveConfig();
+
+        if (this.minecraft != null) {
+            this.minecraft.setScreen(new ConfigScreenBase(this.lastScreen, this.options));
+        }
+    }
 
     @Override
     protected void addOptions() {
-        if (resetButton == null) {
-            createResetButton();
+        if (this.list == null) {
+            return;
         }
 
-        // Initialize all tracking fields at the beginning
-        initializeTrackingFields();
-
-        // Create option instances
         OptionInstance<Boolean> bottleToggle = OptionInstance.createBoolean(
                 "villagerxp.config.enable",
                 getXpBottlesEnabled(),
@@ -137,7 +112,7 @@ public class ConfigScreenBase extends OptionsSubScreen {
                         value -> Constants.MIN_XP_MULTIPLIER_RANGE + value * (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE),
                         value -> (value - Constants.MIN_XP_MULTIPLIER_RANGE) / (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE)
                 ),
-                (double)getBottleXpMultiplier(),
+                (double) getBottleXpMultiplier(),
                 value -> setBottleXpMultiplier(value.floatValue())
         );
 
@@ -153,7 +128,7 @@ public class ConfigScreenBase extends OptionsSubScreen {
                         value -> Constants.MIN_XP_MULTIPLIER_RANGE + value * (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE),
                         value -> (value - Constants.MIN_XP_MULTIPLIER_RANGE) / (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE)
                 ),
-                (double)getOrbXpMultiplier(),
+                (double) getOrbXpMultiplier(),
                 value -> setOrbXpMultiplier(value.floatValue())
         );
 
@@ -208,24 +183,19 @@ public class ConfigScreenBase extends OptionsSubScreen {
                 this::setLevelsPerBottle
         );
 
-        // Create header widgets for categories
         StringWidget orbsHeader = new StringWidget(ORBS_CATEGORY, this.font);
         StringWidget bottlesHeader = new StringWidget(BOTTLES_CATEGORY, this.font);
 
-        // Add spacing before first category
         this.list.addSmall(new EmptyWidget(10, 8), new EmptyWidget(10, 8));
 
-        // Add orbs category header
         this.list.addSmall(orbsHeader, null);
         this.list.addBig(orbToggle);
         this.list.addBig(orbMultiplier);
         this.list.addBig(orbAttractRangeOption);
         this.list.addBig(orbPickupRangeOption);
 
-        // Add spacing between categories
         this.list.addSmall(new EmptyWidget(10, 16), new EmptyWidget(10, 16));
 
-        // Add bottles category header
         this.list.addSmall(bottlesHeader, null);
         this.list.addBig(bottleToggle);
         this.list.addBig(bottleMultiplier);
@@ -233,16 +203,19 @@ public class ConfigScreenBase extends OptionsSubScreen {
         this.list.addBig(crouchToggle);
     }
 
-    private void initializeTrackingFields() {
-        lastXpAmount = getXpAmount();
-        lastBottlesEnabled = getXpBottlesEnabled();
-        lastOrbsEnabled = getXpOrbsEnabled();
-        lastRequireCrouching = getRequireCrouching();
-        lastBottleMultiplier = getBottleXpMultiplier();
-        lastOrbMultiplier = getOrbXpMultiplier();
-        lastOrbAttractRange = getOrbAttractRange();
-        lastOrbPickupRange = getOrbPickupRange();
-        lastLevelsPerBottle = getLevelsPerBottle();
+    @Override
+    protected void addFooter() {
+        LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        this.resetButton = linearLayout.addChild(
+                Button.builder(RESET, button -> resetToDefaults())
+                        .width(Button.SMALL_WIDTH)
+                        .build()
+        );
+        this.doneButton = linearLayout.addChild(
+                Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
+                        .width(Button.SMALL_WIDTH)
+                        .build()
+        );
     }
 
     private static class EmptyWidget extends AbstractWidget {
@@ -255,17 +228,6 @@ public class ConfigScreenBase extends OptionsSubScreen {
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
-    }
-
-    @Override
-    protected void addFooter() {
-        LinearLayout linearLayout = layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        if (resetButton != null) {
-            linearLayout.addChild(resetButton);
-            linearLayout.addChild(doneButton);
-        } else {
-            super.addFooter();
-        }
     }
 
     protected int getXpAmount() {
