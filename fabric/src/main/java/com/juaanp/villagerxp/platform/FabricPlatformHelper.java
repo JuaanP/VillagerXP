@@ -2,6 +2,7 @@ package com.juaanp.villagerxp.platform;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import com.juaanp.villagerxp.Constants;
 import com.juaanp.villagerxp.config.CommonConfig;
 import net.fabricmc.loader.api.FabricLoader;
@@ -36,21 +37,27 @@ public class FabricPlatformHelper implements IPlatformHelper {
             if (CONFIG_FILE.exists()) {
                 try (FileReader reader = new FileReader(CONFIG_FILE)) {
                     ConfigData config = GSON.fromJson(reader, ConfigData.class);
-                    applyConfig(config);
+                    if (config != null) {
+                        applyConfig(config);
+                    } else {
+                        saveConfig();
+                    }
                 }
             } else {
                 saveConfig();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IOException | JsonParseException e) {
+            Constants.LOG.error("Failed to load VillagerXP config, regenerating defaults", e);
+            saveConfig();
         }
     }
 
     @Override
     public void saveConfig() {
         try {
-            if (!CONFIG_FILE.exists() && !CONFIG_FILE.createNewFile()) {
-                return;
+            File parent = CONFIG_FILE.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
             }
 
             try (FileWriter writer = new FileWriter(CONFIG_FILE)) {
@@ -58,7 +65,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
                 GSON.toJson(config, writer);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            Constants.LOG.error("Failed to save VillagerXP config", e);
         }
     }
 
@@ -70,8 +77,7 @@ public class FabricPlatformHelper implements IPlatformHelper {
         common.setRequiresCrouching(config.requiresCrouching);
         common.setBottleXpMultiplier(config.bottleXpMultiplier);
         common.setOrbXpMultiplier(config.orbXpMultiplier);
-        common.setOrbAttractRange(config.orbAttractRange);
-        common.setOrbPickupRange(config.orbPickupRange);
+        common.setOrbRanges(config.orbPickupRange, config.orbAttractRange);
         common.setLevelsPerBottle(config.levelsPerBottle);
     }
 

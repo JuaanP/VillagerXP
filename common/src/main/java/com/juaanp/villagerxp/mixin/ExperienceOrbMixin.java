@@ -61,7 +61,7 @@ public class ExperienceOrbMixin {
                 );
 
                 double pickupRangeSqr = pickupRange * pickupRange;
-                if(distanceToVillagerSqr < pickupRangeSqr && !villagerXP$level.isClientSide) {
+                if (distanceToVillagerSqr < pickupRangeSqr && !villagerXP$level.isClientSide) {
                     nearestVillager.take(this.villagerXP$orb, 1);
                     villagerXP$utils.giveXP(nearestVillager, villagerXP$level, villagerXP$config.getOrbXpMultiplier());
 
@@ -76,7 +76,7 @@ public class ExperienceOrbMixin {
 
     @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V",
             at = @At(value = "RETURN"))
-    private void init(EntityType entityType, Level level, CallbackInfo ci) {
+    private void init(EntityType<?> entityType, Level level, CallbackInfo ci) {
         this.villagerXP$orb = (ExperienceOrb) (Object) this;
         this.villagerXP$level = level;
     }

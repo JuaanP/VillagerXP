@@ -6,10 +6,8 @@ import com.juaanp.villagerxp.config.ConfigHelper;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.OptionsList;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -19,8 +17,6 @@ import static com.juaanp.villagerxp.Constants.*;
 public class ConfigScreenBase extends Screen {
     private static final Component TITLE = Component.translatable("villagerxp.config.title");
     private static final Component RESET = Component.translatable("villagerxp.config.reset");
-    private static final Component ORBS_CATEGORY = Component.translatable("villagerxp.config.category.orbs");
-    private static final Component BOTTLES_CATEGORY = Component.translatable("villagerxp.config.category.bottles");
 
     protected final Screen lastScreen;
     protected final Options options;
@@ -38,7 +34,6 @@ public class ConfigScreenBase extends Screen {
     protected void init() {
         this.list = new OptionsList(this.minecraft, this.width, this.height - 64, 32, this.height - 32, 25);
 
-        // Create reset and done buttons
         this.resetButton = Button.builder(RESET, button -> resetToDefaults())
                 .pos(this.width / 2 - 155, this.height - 29)
                 .size(150, 20)
@@ -54,25 +49,18 @@ public class ConfigScreenBase extends Screen {
 
         addOptions();
 
-        this.addRenderableWidget(list);
-
-        // Initialize tracking fields
-        initializeTrackingFields();
+        this.addRenderableWidget(this.list);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
-        this.list.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 5, 16777215);
-
         setResetButtonState(isAnyNonDefault());
-
         super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 5, 16777215);
     }
 
     protected void addOptions() {
-        // Create option instances
         OptionInstance<Boolean> bottleToggle = OptionInstance.createBoolean(
                 "villagerxp.config.enableBottles",
                 getXpBottlesEnabled(),
@@ -103,7 +91,7 @@ public class ConfigScreenBase extends Screen {
                         value -> Constants.MIN_XP_MULTIPLIER_RANGE + value * (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE),
                         value -> (value - Constants.MIN_XP_MULTIPLIER_RANGE) / (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE)
                 ),
-                (double)getBottleXpMultiplier(),
+                (double) getBottleXpMultiplier(),
                 value -> setBottleXpMultiplier(value.floatValue())
         );
 
@@ -119,7 +107,7 @@ public class ConfigScreenBase extends Screen {
                         value -> Constants.MIN_XP_MULTIPLIER_RANGE + value * (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE),
                         value -> (value - Constants.MIN_XP_MULTIPLIER_RANGE) / (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE)
                 ),
-                (double)getOrbXpMultiplier(),
+                (double) getOrbXpMultiplier(),
                 value -> setOrbXpMultiplier(value.floatValue())
         );
 
@@ -174,13 +162,11 @@ public class ConfigScreenBase extends Screen {
                 this::setLevelsPerBottle
         );
 
-        // Add orbs category options
         this.list.addBig(orbToggle);
         this.list.addBig(orbMultiplier);
         this.list.addBig(orbAttractRangeOption);
         this.list.addBig(orbPickupRangeOption);
 
-        // Add bottles category options
         this.list.addBig(bottleToggle);
         this.list.addBig(bottleMultiplier);
         this.list.addBig(levelsPerBottleOption);
@@ -206,12 +192,11 @@ public class ConfigScreenBase extends Screen {
     }
 
     private void resetToDefaults() {
-        // Primero configuramos pickup range
-        setOrbPickupRange(CommonConfig.getDefaultOrbPickupRange());
-        // Después configuramos attract range
-        setOrbAttractRange(CommonConfig.getDefaultOrbAttractRange());
+        CommonConfig.getInstance().setOrbRanges(
+                CommonConfig.getDefaultOrbPickupRange(),
+                CommonConfig.getDefaultOrbAttractRange()
+        );
 
-        // El resto de los resets igual
         setXpAmount(CommonConfig.getDefaultXpAmount());
         setXpBottlesEnabled(CommonConfig.getDefaultXpBottlesEnabled());
         setXpOrbsEnabled(CommonConfig.getDefaultXpOrbsEnabled());
@@ -222,45 +207,9 @@ public class ConfigScreenBase extends Screen {
 
         saveConfig();
 
-        // Recargar la pantalla
-        this.minecraft.setScreen(this.lastScreen);
-        this.minecraft.setScreen(new ConfigScreenBase(this.lastScreen, this.options));
-    }
-
-    // Fields to track the initial values before user changes
-    private Integer lastXpAmount = null;
-    private Boolean lastBottlesEnabled = null;
-    private Boolean lastOrbsEnabled = null;
-    private Boolean lastRequireCrouching = null;
-    private Float lastBottleMultiplier = null;
-    private Float lastOrbMultiplier = null;
-    private Double lastOrbAttractRange = null;
-    private Double lastOrbPickupRange = null;
-    private Integer lastLevelsPerBottle = null;
-    private Boolean lastShowOrbRanges = null;
-
-    private void initializeTrackingFields() {
-        lastXpAmount = getXpAmount();
-        lastBottlesEnabled = getXpBottlesEnabled();
-        lastOrbsEnabled = getXpOrbsEnabled();
-        lastRequireCrouching = getRequireCrouching();
-        lastBottleMultiplier = getBottleXpMultiplier();
-        lastOrbMultiplier = getOrbXpMultiplier();
-        lastOrbAttractRange = getOrbAttractRange();
-        lastOrbPickupRange = getOrbPickupRange();
-        lastLevelsPerBottle = getLevelsPerBottle();
-    }
-
-    private static class EmptyWidget extends AbstractWidget {
-        public EmptyWidget(int width, int height) {
-            super(0, 0, width, height, Component.empty());
+        if (this.minecraft != null) {
+            this.minecraft.setScreen(new ConfigScreenBase(this.lastScreen, this.options));
         }
-
-        @Override
-        public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
     }
 
     protected int getXpAmount() {
@@ -342,7 +291,9 @@ public class ConfigScreenBase extends Screen {
     @Override
     public void onClose() {
         saveConfig();
-        this.minecraft.setScreen(this.lastScreen);
+        if (this.minecraft != null) {
+            this.minecraft.setScreen(this.lastScreen);
+        }
     }
 
     @Override
