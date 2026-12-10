@@ -28,8 +28,8 @@ public abstract class VillagerMixin implements VillagerAccessor {
             index = 0
     )
     private Entity villagerXP$tagTradeOrb(Entity entity) {
-        if (entity instanceof ExperienceOrb orb) {
-            orb.addTag(villagerXP$NO_VILLAGER_PICKUP_TAG);
+        if (entity instanceof ExperienceOrb) {
+            ((ExperienceOrb) entity).addTag(villagerXP$NO_VILLAGER_PICKUP_TAG);
         }
         return entity;
     }

@@ -5,15 +5,14 @@ import com.juaanp.villagerxp.config.ConfigHelper;
 import com.juaanp.villagerxp.platform.ForgePlatformHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.ConfigGuiHandler;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ExtensionPoint;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -41,13 +40,13 @@ public class VillagerXPForge {
         LOGGER.info("VillagerXP initializing...");
     }
 
-    private void onConfigLoad(final ModConfigEvent.Loading event) {
+    private void onConfigLoad(final ModConfig.Loading event) {
         if (event.getConfig().getSpec() == ForgePlatformHelper.SPEC) {
             ConfigHelper.reload();
         }
     }
 
-    private void onConfigReload(final ModConfigEvent.Reloading event) {
+    private void onConfigReload(final ModConfig.Reloading event) {
         if (event.getConfig().getSpec() == ForgePlatformHelper.SPEC) {
             ConfigHelper.reload();
         }
@@ -60,10 +59,8 @@ public class VillagerXPForge {
             LOGGER.info("VillagerXP client setup...");
 
             ModLoadingContext.get().registerExtensionPoint(
-                    ConfigGuiHandler.ConfigGuiFactory.class,
-                    () -> new ConfigGuiHandler.ConfigGuiFactory(
-                            (mc, screen) -> new ConfigScreenBase(screen, Minecraft.getInstance().options)
-                    )
+                    ExtensionPoint.CONFIGGUIFACTORY,
+                    () -> (mc, screen) -> new ConfigScreenBase(screen, Minecraft.getInstance().options)
             );
         }
     }

@@ -1,4 +1,81 @@
 plugins {
-    // Required for NeoGradle
-    id "org.jetbrains.gradle.plugin.idea-ext" version "1.1.7"
+    id 'dev.architectury.loom' version '1.7-SNAPSHOT' apply false
+    id 'architectury-plugin' version '3.4-SNAPSHOT'
+    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+}
+
+architectury {
+    minecraft = rootProject.minecraft_version
+}
+
+allprojects {
+    group = rootProject.group
+    version = rootProject.version
+}
+
+subprojects {
+    apply plugin: 'dev.architectury.loom'
+    apply plugin: 'architectury-plugin'
+    apply plugin: 'maven-publish'
+
+    base {
+        archivesName = "${rootProject.mod_id}-${project.name}-${rootProject.minecraft_version}"
+    }
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(rootProject.java_version)
+        withSourcesJar()
+    }
+
+    repositories {
+        mavenCentral()
+        maven {
+            name = 'Mojang'
+            url = 'https://libraries.minecraft.net/'
+            metadataSources {
+                mavenPom()
+                artifact()
+            }
+        }
+        maven { url = 'https://maven.terraformersmc.com/releases/' }
+    }
+
+    loom {
+        silentMojangMappingsLicense()
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+        mappings loom.officialMojangMappings()
+    }
+
+    processResources {
+        def expandProps = [
+                'version'                      : rootProject.version,
+                'group'                        : rootProject.group,
+                'minecraft_version'            : rootProject.minecraft_version,
+                'minecraft_version_range'      : rootProject.minecraft_version_range,
+                'fabric_version'               : rootProject.fabric_version,
+                'fabric_loader_version'        : rootProject.fabric_loader_version,
+                'mod_name'                     : rootProject.mod_name,
+                'mod_author'                   : rootProject.mod_author,
+                'mod_id'                       : rootProject.mod_id,
+                'license'                      : rootProject.license,
+                'description'                  : rootProject.description,
+                'forge_version'                : rootProject.forge_version,
+                'forge_loader_version_range'   : rootProject.forge_loader_version_range,
+                'forge_version_range'          : rootProject.forge_version_range,
+                'credits'                      : rootProject.credits,
+                'java_version'                 : rootProject.java_version
+        ]
+
+        filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', '*.mixins.json']) {
+            expand expandProps
+        }
+        inputs.properties(expandProps)
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
 }

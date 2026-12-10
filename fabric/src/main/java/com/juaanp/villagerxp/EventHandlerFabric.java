@@ -10,7 +10,8 @@ public class EventHandlerFabric {
 
     public static void init() {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (entity instanceof Villager villager) {
+            if (entity instanceof Villager) {
+                Villager villager = (Villager) entity;
                 return handler.handleVillagerInteraction(
                         player,
                         world,

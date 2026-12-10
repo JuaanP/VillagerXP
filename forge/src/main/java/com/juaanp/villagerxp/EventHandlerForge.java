@@ -11,7 +11,8 @@ public class EventHandlerForge {
 
     @SubscribeEvent
     public void onRightClickEntity(PlayerInteractEvent.EntityInteract event) {
-        if (event.getTarget() instanceof Villager villager) {
+        if (event.getTarget() instanceof Villager) {
+            Villager villager = (Villager) event.getTarget();
             InteractionResult result = handler.handleVillagerInteraction(
                     event.getPlayer(),
                     event.getWorld(),

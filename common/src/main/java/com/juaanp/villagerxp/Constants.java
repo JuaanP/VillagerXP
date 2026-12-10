@@ -1,6 +1,5 @@
 package com.juaanp.villagerxp;
 
-import net.minecraft.world.entity.npc.VillagerData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -30,7 +29,8 @@ public class Constants {
 
 	public static final double FLOAT_COMPARISON_EPSILON = 0.05;
 
+	public static final int MAX_VILLAGER_LEVEL = 5;
 	public static final int DEFAULT_LEVELS_PER_BOTTLE = 0; // 0 = Auto, 4 = Max
 	public static final int MIN_LEVELS_PER_BOTTLE = 0;
-	public static final int MAX_LEVELS_PER_BOTTLE = VillagerData.MAX_VILLAGER_LEVEL - 1;
+	public static final int MAX_LEVELS_PER_BOTTLE = MAX_VILLAGER_LEVEL - 1;
 }

@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import java.util.Random;
 
 public class VillagerUtils {
+    private static final int[] NEXT_LEVEL_XP_THRESHOLDS = new int[]{0, 10, 70, 150, 250};
     private final CommonConfig config;
 
     public VillagerUtils(CommonConfig config) {
@@ -33,7 +34,8 @@ public class VillagerUtils {
         villager.setVillagerXp((int) (villager.getVillagerXp() + config.getXpAmount() * multiplier));
         playSound(villager, random);
 
-        if (level instanceof ServerLevel serverLevel) {
+        if (level instanceof ServerLevel) {
+            ServerLevel serverLevel = (ServerLevel) level;
             spawnXPParticles(villager, serverLevel, random);
             villager.playCelebrateSound();
 
@@ -55,7 +57,8 @@ public class VillagerUtils {
     }
 
     public void levelUp(Villager villager) {
-        if (villager instanceof VillagerAccessor accessor) {
+        if (villager instanceof VillagerAccessor) {
+            VillagerAccessor accessor = (VillagerAccessor) villager;
             accessor.invokeIncreaseMerchantCareer();
             resetLevelXP(villager, villager.getVillagerData().getLevel());
             resendOffersToTradingPlayer(villager);
@@ -78,7 +81,10 @@ public class VillagerUtils {
     }
 
     public void resetLevelXP(Villager villager, int level) {
-        villager.setVillagerXp(VillagerData.getMinXpPerLevel(level));
+        int minXp = (level >= 1 && level <= NEXT_LEVEL_XP_THRESHOLDS.length)
+                ? NEXT_LEVEL_XP_THRESHOLDS[level - 1]
+                : 0;
+        villager.setVillagerXp(minXp);
     }
 
     public boolean unemployed(Villager villager) {

@@ -8,7 +8,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +20,6 @@ public class ExperienceOrbMixin {
     @Unique private static final String villagerXP$NO_VILLAGER_PICKUP_TAG = "villagerxp:no_villager_pickup";
     @Unique private final CommonConfig villagerXP$config = CommonConfig.getInstance();
     @Unique private final VillagerUtils villagerXP$utils = new VillagerUtils(villagerXP$config);
-    @Shadow private int count;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void villagerXP$tick(CallbackInfo ci) {
@@ -61,11 +59,7 @@ public class ExperienceOrbMixin {
                 if (distanceToVillagerSqr < pickupRangeSqr && !level.isClientSide) {
                     nearestVillager.take(orb, 1);
                     villagerXP$utils.giveXP(nearestVillager, level, villagerXP$config.getOrbXpMultiplier());
-
-                    --this.count;
-                    if (this.count == 0) {
-                        orb.discard();
-                    }
+                    orb.remove();
                 }
             }
         }

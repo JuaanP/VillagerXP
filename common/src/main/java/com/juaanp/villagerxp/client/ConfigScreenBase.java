@@ -4,7 +4,7 @@ import com.juaanp.villagerxp.Constants;
 import com.juaanp.villagerxp.config.CommonConfig;
 import com.juaanp.villagerxp.config.ConfigHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.CycleOption;
+import net.minecraft.client.BooleanOption;
 import net.minecraft.client.Options;
 import net.minecraft.client.ProgressOption;
 import net.minecraft.client.gui.components.Button;
@@ -57,9 +57,9 @@ public class ConfigScreenBase extends Screen {
 
         addOptions();
 
-        this.addWidget(this.list);
-        this.addRenderableWidget(this.resetButton);
-        this.addRenderableWidget(this.doneButton);
+        this.children.add(this.list);
+        this.addButton(this.resetButton);
+        this.addButton(this.doneButton);
     }
 
     @Override
@@ -74,10 +74,10 @@ public class ConfigScreenBase extends Screen {
     }
 
     protected void addOptions() {
-        CycleOption<Boolean> orbToggle = CycleOption.createOnOff(
+        BooleanOption orbToggle = new BooleanOption(
                 "villagerxp.config.enableOrbs",
                 opts -> getXpOrbsEnabled(),
-                (opts, option, value) -> setXpOrbsEnabled(value)
+                (opts, value) -> setXpOrbsEnabled(value)
         );
 
         ProgressOption orbMultiplier = new ProgressOption(
@@ -122,10 +122,10 @@ public class ConfigScreenBase extends Screen {
                 )
         );
 
-        CycleOption<Boolean> bottleToggle = CycleOption.createOnOff(
+        BooleanOption bottleToggle = new BooleanOption(
                 "villagerxp.config.enableBottles",
                 opts -> getXpBottlesEnabled(),
-                (opts, option, value) -> setXpBottlesEnabled(value)
+                (opts, value) -> setXpBottlesEnabled(value)
         );
 
         ProgressOption bottleMultiplier = new ProgressOption(
@@ -165,10 +165,10 @@ public class ConfigScreenBase extends Screen {
                 }
         );
 
-        CycleOption<Boolean> crouchToggle = CycleOption.createOnOff(
+        BooleanOption crouchToggle = new BooleanOption(
                 "villagerxp.config.requireCtrl",
                 opts -> getRequireCrouching(),
-                (opts, option, value) -> setRequireCrouching(value)
+                (opts, value) -> setRequireCrouching(value)
         );
 
         this.list.addBig(orbToggle);
