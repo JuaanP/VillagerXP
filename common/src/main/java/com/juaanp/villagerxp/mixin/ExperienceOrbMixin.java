@@ -19,6 +19,7 @@ import java.util.List;
 
 @Mixin(ExperienceOrb.class)
 public class ExperienceOrbMixin {
+    @Unique private static final String villagerXP$NO_VILLAGER_PICKUP_TAG = "villagerxp:no_villager_pickup";
     @Unique private ExperienceOrb villagerXP$orb;
     @Unique private Level villagerXP$level;
     @Unique private final CommonConfig villagerXP$config = CommonConfig.getInstance();
@@ -28,11 +29,13 @@ public class ExperienceOrbMixin {
     @Inject(method = "tick", at = @At(value = "HEAD",
             target = "Lnet/minecraft/world/entity/Entity;tick()V"))
     private void tick(CallbackInfo ci) {
-        if (!villagerXP$config.isXpOrbsEnabled()) {return;}
+        if (!villagerXP$config.isXpOrbsEnabled() || this.villagerXP$orb.getTags().contains(villagerXP$NO_VILLAGER_PICKUP_TAG)) {
+            return;
+        }
 
         double attractRange = villagerXP$config.getOrbAttractRange();
         double pickupRange = villagerXP$config.getOrbPickupRange();
-        
+
         double orbRangeSqr = attractRange * attractRange;
 
         Villager nearestVillager = villagerXP$getNearestVillager(attractRange);
