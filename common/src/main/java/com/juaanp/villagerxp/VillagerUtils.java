@@ -5,13 +5,16 @@ import com.juaanp.villagerxp.config.CommonConfig;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
+
+import java.util.Random;
 
 public class VillagerUtils {
     private final CommonConfig config;
@@ -25,12 +28,12 @@ public class VillagerUtils {
     }
 
     public void giveXP(Villager villager, Level level, float multiplier) {
-        RandomSource random = villager.getRandom();
+        Random random = villager.getRandom();
 
-        villager.setVillagerXp((int)(villager.getVillagerXp() + config.getXpAmount() * multiplier));
+        villager.setVillagerXp((int) (villager.getVillagerXp() + config.getXpAmount() * multiplier));
         playSound(villager, random);
 
-        if (level instanceof ServerLevel serverLevel){
+        if (level instanceof ServerLevel serverLevel) {
             spawnXPParticles(villager, serverLevel, random);
             villager.playCelebrateSound();
 
@@ -41,21 +44,36 @@ public class VillagerUtils {
         }
     }
 
-    public boolean shouldLevelUp(Villager villager){
+    public boolean shouldLevelUp(Villager villager) {
         int i = villager.getVillagerData().getLevel();
         return VillagerData.canLevelUp(i) && villager.getVillagerXp() >= VillagerData.getMaxXpPerLevel(i);
     }
 
-    public boolean canLevelUp(Villager villager){
+    public boolean canLevelUp(Villager villager) {
         int i = villager.getVillagerData().getLevel();
         return VillagerData.canLevelUp(i);
     }
 
-    public void levelUp(Villager villager){
+    public void levelUp(Villager villager) {
         if (villager instanceof VillagerAccessor accessor) {
             accessor.invokeIncreaseMerchantCareer();
-            accessor.invokeResendOffersToTradingPlayer();
             resetLevelXP(villager, villager.getVillagerData().getLevel());
+            resendOffersToTradingPlayer(villager);
+        }
+    }
+
+    private void resendOffersToTradingPlayer(Villager villager) {
+        Player tradingPlayer = villager.getTradingPlayer();
+        MerchantOffers offers = villager.getOffers();
+        if (tradingPlayer != null && !offers.isEmpty()) {
+            tradingPlayer.sendMerchantOffers(
+                    tradingPlayer.containerMenu.containerId,
+                    offers,
+                    villager.getVillagerData().getLevel(),
+                    villager.getVillagerXp(),
+                    villager.showProgressBar(),
+                    villager.canRestock()
+            );
         }
     }
 
@@ -63,7 +81,7 @@ public class VillagerUtils {
         villager.setVillagerXp(VillagerData.getMinXpPerLevel(level));
     }
 
-    public boolean unemployed(Villager villager){
+    public boolean unemployed(Villager villager) {
         return villager.getVillagerData().getProfession() == VillagerProfession.NONE;
     }
 
@@ -71,8 +89,8 @@ public class VillagerUtils {
         villager.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
     }
 
-    public void spawnXPParticles(Villager villager, ServerLevel serverLevel, RandomSource random){
-        for(int i = 0; i < 5; ++i) {
+    public void spawnXPParticles(Villager villager, ServerLevel serverLevel, Random random) {
+        for (int i = 0; i < 5; ++i) {
             double dx = random.nextGaussian() * 0.02;
             double dy = random.nextGaussian() * 0.02;
             double dz = random.nextGaussian() * 0.02;
@@ -88,10 +106,11 @@ public class VillagerUtils {
         }
     }
 
-    public void playSound(Villager villager, RandomSource random){
+    public void playSound(Villager villager, Random random) {
         villager.playSound(
                 SoundEvents.EXPERIENCE_ORB_PICKUP,
                 0.1F,
-                (random.nextFloat() - random.nextFloat()) * 0.35F + 0.9F);
+                (random.nextFloat() - random.nextFloat()) * 0.35F + 0.9F
+        );
     }
 }

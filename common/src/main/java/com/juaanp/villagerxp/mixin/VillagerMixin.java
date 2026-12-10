@@ -16,11 +16,8 @@ public abstract class VillagerMixin implements VillagerAccessor {
     @Unique
     private static final String villagerXP$NO_VILLAGER_PICKUP_TAG = "villagerxp:no_villager_pickup";
 
-    @Invoker(value = "increaseMerchantCareer")
+    @Invoker("increaseMerchantCareer")
     public abstract void invokeIncreaseMerchantCareer();
-
-    @Invoker(value = "resendOffersToTradingPlayer")
-    public abstract void invokeResendOffersToTradingPlayer();
 
     @ModifyArg(
             method = "rewardTradeXp",

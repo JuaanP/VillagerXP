@@ -3,20 +3,23 @@ package com.juaanp.villagerxp.client;
 import com.juaanp.villagerxp.Constants;
 import com.juaanp.villagerxp.config.CommonConfig;
 import com.juaanp.villagerxp.config.ConfigHelper;
-import net.minecraft.client.OptionInstance;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.CycleOption;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.ProgressOption;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 
 import static com.juaanp.villagerxp.Constants.*;
 
 public class ConfigScreenBase extends Screen {
-    private static final Component TITLE = Component.translatable("villagerxp.config.title");
-    private static final Component RESET = Component.translatable("villagerxp.config.reset");
+    private static final Component TITLE = new TranslatableComponent("villagerxp.config.title");
+    private static final Component RESET = new TranslatableComponent("villagerxp.config.reset");
 
     protected final Screen lastScreen;
     protected final Options options;
@@ -32,134 +35,140 @@ public class ConfigScreenBase extends Screen {
 
     @Override
     protected void init() {
-        this.list = new OptionsList(this.minecraft, this.width, this.height - 64, 32, this.height - 32, 25);
+        this.list = new OptionsList(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
 
-        this.resetButton = Button.builder(RESET, button -> resetToDefaults())
-                .pos(this.width / 2 - 155, this.height - 29)
-                .size(150, 20)
-                .build();
+        this.resetButton = new Button(
+                this.width / 2 - 155,
+                this.height - 29,
+                150,
+                20,
+                RESET,
+                button -> resetToDefaults()
+        );
 
-        this.doneButton = Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .pos(this.width / 2 + 5, this.height - 29)
-                .size(150, 20)
-                .build();
-
-        this.addRenderableWidget(this.resetButton);
-        this.addRenderableWidget(this.doneButton);
+        this.doneButton = new Button(
+                this.width / 2 + 5,
+                this.height - 29,
+                150,
+                20,
+                CommonComponents.GUI_DONE,
+                button -> onClose()
+        );
 
         addOptions();
 
-        this.addRenderableWidget(this.list);
+        this.addWidget(this.list);
+        this.addRenderableWidget(this.resetButton);
+        this.addRenderableWidget(this.doneButton);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        this.list.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 5, 16777215);
+
         setResetButtonState(isAnyNonDefault());
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 5, 16777215);
+
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     protected void addOptions() {
-        OptionInstance<Boolean> bottleToggle = OptionInstance.createBoolean(
-                "villagerxp.config.enableBottles",
-                getXpBottlesEnabled(),
-                this::setXpBottlesEnabled
-        );
-
-        OptionInstance<Boolean> orbToggle = OptionInstance.createBoolean(
+        CycleOption<Boolean> orbToggle = CycleOption.createOnOff(
                 "villagerxp.config.enableOrbs",
-                getXpOrbsEnabled(),
-                this::setXpOrbsEnabled
+                opts -> getXpOrbsEnabled(),
+                (opts, option, value) -> setXpOrbsEnabled(value)
         );
 
-        OptionInstance<Boolean> crouchToggle = OptionInstance.createBoolean(
-                "villagerxp.config.requireCtrl",
-                getRequireCrouching(),
-                this::setRequireCrouching
-        );
-
-        OptionInstance<Double> bottleMultiplier = new OptionInstance<>(
-                "villagerxp.config.xpMultiplierBottles",
-                OptionInstance.noTooltip(),
-                (prefix, value) -> prefix.copy()
-                        .append(": ")
-                        .append(Math.abs(value - DEFAULT_BOTTLE_XP_MULTIPLIER) < Constants.FLOAT_COMPARISON_EPSILON
-                                ? Component.translatable("villagerxp.config.default")
-                                : Component.literal(String.format("%.1f", value))),
-                OptionInstance.UnitDouble.INSTANCE.xmap(
-                        value -> Constants.MIN_XP_MULTIPLIER_RANGE + value * (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE),
-                        value -> (value - Constants.MIN_XP_MULTIPLIER_RANGE) / (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE)
-                ),
-                (double) getBottleXpMultiplier(),
-                value -> setBottleXpMultiplier(value.floatValue())
-        );
-
-        OptionInstance<Double> orbMultiplier = new OptionInstance<>(
+        ProgressOption orbMultiplier = new ProgressOption(
                 "villagerxp.config.xpMultiplierOrbs",
-                OptionInstance.noTooltip(),
-                (prefix, value) -> prefix.copy()
-                        .append(": ")
-                        .append(Math.abs(value - DEFAULT_ORBS_XP_MULTIPLIER) < Constants.FLOAT_COMPARISON_EPSILON
-                                ? Component.translatable("villagerxp.config.default")
-                                : Component.literal(String.format("%.1f", value))),
-                OptionInstance.UnitDouble.INSTANCE.xmap(
-                        value -> Constants.MIN_XP_MULTIPLIER_RANGE + value * (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE),
-                        value -> (value - Constants.MIN_XP_MULTIPLIER_RANGE) / (Constants.MAX_XP_MULTIPLIER_RANGE - Constants.MIN_XP_MULTIPLIER_RANGE)
-                ),
-                (double) getOrbXpMultiplier(),
-                value -> setOrbXpMultiplier(value.floatValue())
+                Constants.MIN_XP_MULTIPLIER_RANGE,
+                Constants.MAX_XP_MULTIPLIER_RANGE,
+                0.1F,
+                opts -> (double) getOrbXpMultiplier(),
+                (opts, value) -> setOrbXpMultiplier(value.floatValue()),
+                (opts, option) -> formatFloatOption(
+                        "villagerxp.config.xpMultiplierOrbs",
+                        option.get(opts),
+                        DEFAULT_ORBS_XP_MULTIPLIER
+                )
         );
 
-        OptionInstance<Double> orbAttractRangeOption = new OptionInstance<>(
+        ProgressOption orbAttractRangeOption = new ProgressOption(
                 "villagerxp.config.orbAttractRange",
-                OptionInstance.noTooltip(),
-                (component, value) -> component.copy()
-                        .append(": ")
-                        .append(Math.abs(value - DEFAULT_ORB_ATTRACT_RANGE) < Constants.FLOAT_COMPARISON_EPSILON
-                                ? Component.translatable("villagerxp.config.default")
-                                : Component.literal(String.format("%.1f", value))),
-                OptionInstance.UnitDouble.INSTANCE.xmap(
-                        value -> Constants.MIN_ORB_ATTRACT_RANGE + value * (Constants.MAX_ORB_ATTRACT_RANGE - Constants.MIN_ORB_ATTRACT_RANGE),
-                        value -> (value - Constants.MIN_ORB_ATTRACT_RANGE) / (Constants.MAX_ORB_ATTRACT_RANGE - Constants.MIN_ORB_ATTRACT_RANGE)
-                ),
-                getOrbAttractRange(),
-                this::setOrbAttractRange
+                Constants.MIN_ORB_ATTRACT_RANGE,
+                Constants.MAX_ORB_ATTRACT_RANGE,
+                0.1F,
+                opts -> getOrbAttractRange(),
+                (opts, value) -> setOrbAttractRange(value),
+                (opts, option) -> formatFloatOption(
+                        "villagerxp.config.orbAttractRange",
+                        option.get(opts),
+                        DEFAULT_ORB_ATTRACT_RANGE
+                )
         );
 
-        OptionInstance<Double> orbPickupRangeOption = new OptionInstance<>(
+        ProgressOption orbPickupRangeOption = new ProgressOption(
                 "villagerxp.config.orbPickupRange",
-                OptionInstance.noTooltip(),
-                (component, value) -> component.copy()
-                        .append(": ")
-                        .append(Math.abs(value - DEFAULT_ORB_PICKUP_RANGE) < Constants.FLOAT_COMPARISON_EPSILON
-                                ? Component.translatable("villagerxp.config.default")
-                                : Component.literal(String.format("%.1f", value))),
-                OptionInstance.UnitDouble.INSTANCE.xmap(
-                        value -> Constants.MIN_ORB_PICKUP_RANGE + value * (Constants.MAX_ORB_PICKUP_RANGE - Constants.MIN_ORB_PICKUP_RANGE),
-                        value -> (value - Constants.MIN_ORB_PICKUP_RANGE) / (Constants.MAX_ORB_PICKUP_RANGE - Constants.MIN_ORB_PICKUP_RANGE)
-                ),
-                getOrbPickupRange(),
-                this::setOrbPickupRange
+                Constants.MIN_ORB_PICKUP_RANGE,
+                Constants.MAX_ORB_PICKUP_RANGE,
+                0.1F,
+                opts -> getOrbPickupRange(),
+                (opts, value) -> setOrbPickupRange(value),
+                (opts, option) -> formatFloatOption(
+                        "villagerxp.config.orbPickupRange",
+                        option.get(opts),
+                        DEFAULT_ORB_PICKUP_RANGE
+                )
         );
 
-        OptionInstance<Integer> levelsPerBottleOption = new OptionInstance<>(
+        CycleOption<Boolean> bottleToggle = CycleOption.createOnOff(
+                "villagerxp.config.enableBottles",
+                opts -> getXpBottlesEnabled(),
+                (opts, option, value) -> setXpBottlesEnabled(value)
+        );
+
+        ProgressOption bottleMultiplier = new ProgressOption(
+                "villagerxp.config.xpMultiplierBottles",
+                Constants.MIN_XP_MULTIPLIER_RANGE,
+                Constants.MAX_XP_MULTIPLIER_RANGE,
+                0.1F,
+                opts -> (double) getBottleXpMultiplier(),
+                (opts, value) -> setBottleXpMultiplier(value.floatValue()),
+                (opts, option) -> formatFloatOption(
+                        "villagerxp.config.xpMultiplierBottles",
+                        option.get(opts),
+                        DEFAULT_BOTTLE_XP_MULTIPLIER
+                )
+        );
+
+        ProgressOption levelsPerBottleOption = new ProgressOption(
                 "villagerxp.config.levelsPerBottle",
-                OptionInstance.noTooltip(),
-                (component, value) -> {
+                Constants.MIN_LEVELS_PER_BOTTLE,
+                Constants.MAX_LEVELS_PER_BOTTLE,
+                1.0F,
+                opts -> (double) getLevelsPerBottle(),
+                (opts, value) -> setLevelsPerBottle((int) Math.round(value)),
+                (opts, option) -> {
+                    int value = (int) Math.round(option.get(opts));
                     Component display;
                     if (value == Constants.MIN_LEVELS_PER_BOTTLE) {
-                        display = Component.translatable("villagerxp.config.auto");
+                        display = new TranslatableComponent("villagerxp.config.auto");
                     } else if (value == Constants.MAX_LEVELS_PER_BOTTLE) {
-                        display = Component.translatable("villagerxp.config.max");
+                        display = new TranslatableComponent("villagerxp.config.max");
                     } else {
-                        display = Component.literal(String.valueOf(value));
+                        display = new TextComponent(String.valueOf(value));
                     }
-                    return component.copy().append(": ").append(display);
-                },
-                new OptionInstance.IntRange(Constants.MIN_LEVELS_PER_BOTTLE, Constants.MAX_LEVELS_PER_BOTTLE),
-                getLevelsPerBottle(),
-                this::setLevelsPerBottle
+                    return new TranslatableComponent("villagerxp.config.levelsPerBottle")
+                            .append(": ")
+                            .append(display);
+                }
+        );
+
+        CycleOption<Boolean> crouchToggle = CycleOption.createOnOff(
+                "villagerxp.config.requireCtrl",
+                opts -> getRequireCrouching(),
+                (opts, option, value) -> setRequireCrouching(value)
         );
 
         this.list.addBig(orbToggle);
@@ -171,6 +180,13 @@ public class ConfigScreenBase extends Screen {
         this.list.addBig(bottleMultiplier);
         this.list.addBig(levelsPerBottleOption);
         this.list.addBig(crouchToggle);
+    }
+
+    private static Component formatFloatOption(String key, double value, double defaultValue) {
+        Component display = Math.abs(value - defaultValue) < Constants.FLOAT_COMPARISON_EPSILON
+                ? new TranslatableComponent("villagerxp.config.default")
+                : new TextComponent(String.format("%.1f", value));
+        return new TranslatableComponent(key).append(": ").append(display);
     }
 
     protected void setResetButtonState(boolean state) {
